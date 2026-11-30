@@ -1,0 +1,35 @@
+DEMISE CLIENT - SOUND ID OPTIONS
+=================================
+
+Current Sound: rbxassetid://6026984224 (Clean Success)
+
+Alternative Satisfying Sounds:
+-----------------------------
+
+1. rbxassetid://6026984224 - Clean Success (Current)
+   - Professional, clean "ding"
+   
+2. rbxassetid://3398620867 - Level Up Sound
+   - Epic, game-like completion
+   
+3. rbxassetid://6895079853 - Modern UI Success
+   - Smooth, modern tech sound
+   
+4. rbxassetid://9120386436 - Deep Whoosh
+   - Deep satisfying whoosh
+   
+5. rbxassetid://1843809950 - UI Pop
+   - Clean, modern pop sound
+   
+6. rbxassetid://6518811702 - Synth Rise
+   - Futuristic completion sound
+   
+7. rbxassetid://6895079853 - Notification
+   - Pleasant notification chime
+
+To change the sound:
+-------------------
+Edit line in EXECUTE_THIS.lua or ui/loader.lua:
+sound.SoundId = "rbxassetid://[SOUND_ID_HERE]"
+
+Replace [SOUND_ID_HERE] with any ID from above

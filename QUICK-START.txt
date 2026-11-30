@@ -1,0 +1,75 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                    DEMISE CLIENT v2.0                         ║
+║                   QUICK START GUIDE                           ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────┐
+│  STEP 1: EXECUTE THE SCRIPT                                 │
+└─────────────────────────────────────────────────────────────┘
+
+1. Open: EXECUTE_THIS.lua
+2. Select All: Ctrl + A
+3. Copy: Ctrl + C
+4. Open your executor (Xeno, Solara, Wave, etc.)
+5. Paste: Ctrl + V
+6. Click: Execute button
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  STEP 2: LOADING SCREEN                                     │
+└─────────────────────────────────────────────────────────────┘
+
+You will see:
+- Black screen with "demise" title & lock icon 🔒
+- Dynamic loading bar filling up to 100%
+- Epic completion sound with reverb & echo
+- Smooth 0.8s fade-out
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  STEP 3: CONTROLS & KEYBINDS                                │
+└─────────────────────────────────────────────────────────────┘
+
+RIGHT SHIFT    → Open / Close Click GUI (Rebindable in Settings)
+K              → Quick Toggle KillAura
+X              → Quick Toggle Fly
+W, A, S, D     → Fly Direction
+Space          → Fly Upward / Jump
+Shift / Ctrl   → Fly Downward
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  STEP 4: NEW FEATURES IN v2.0                               │
+└─────────────────────────────────────────────────────────────┘
+
+⚔️ COMBAT:
+  - KillAura (Smooth rotation, Closest or Lowest Health mode)
+  - Hitbox Expander / Reach (Enlarge enemy hitboxes)
+  - Auto Clicker (Configurable CPS)
+  - Target HUD (Floating card with target avatar, name & HP)
+
+🏃 MOVEMENT:
+  - Speed (WalkSpeed adjustment up to 120 studs/s)
+  - Fly (6-axis flight with WASD + Space/Shift)
+  - NoClip (Walk through any wall)
+  - Infinite Jump (Continuous jumping in air)
+  - High Jump (Super jump power)
+  - BunnyHop (Auto jump on ground contact)
+
+👁️ VISUALS:
+  - Player Chams (Highlight ESP through walls)
+  - Name & Distance ESP (Floating Billboard tags)
+  - Health Bar ESP (Color-coded HP bar)
+  - Fullbright (Brighten up dark environments)
+  - Custom FOV Slider (70° - 120°)
+
+🔧 MISC:
+  - Anti-AFK (Bypass 20-minute idle kick)
+  - FPS Booster / Low Quality (Max FPS in PvP)
+  - Server Hop & Rejoin Server
+  - Self Destruct / Clean Unload (Cleans up everything)
+
+⚙️ SETTINGS & THEMING:
+  - 4 Live Accent Themes (Green, Purple, Cyan, Red)
+  - Switch between Rise Mode and Vape Mode
+  - Rebindable GUI Open Keybind
