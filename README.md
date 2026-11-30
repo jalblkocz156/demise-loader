@@ -1,6 +1,10 @@
 # Demise Client v2.0
 
+> **⚠️ Note**: Compatible with **Unstable SMP FFA** - [Play Here](https://www.roblox.com/games/113284083387633/Unstable-SMP-FFA)
+
 A legitimate-looking, high-performance Roblox client with smooth KillAura, full Movement and Flight suites, native Highlight ESP, customizable Themes, and a modern dual-engine GUI.
+
+**Latest Update**: Health & Hunger system now supports Player attributes + Target type filtering (Players/Dummies/All)
 
 ---
 
@@ -23,7 +27,7 @@ loadstring(game:HttpGet("YOUR_HOSTED_URL/EXECUTE_THIS.lua"))()
 
 | Key | Action |
 |-----|--------|
-| `RIGHT SHIFT` | Open / Close Click GUI (Rebindable in Settings) |
+| `RIGHT CTRL` | Open / Close Click GUI (Changed from Right Shift) |
 | `K` | Quick Toggle KillAura |
 | `X` | Quick Toggle Fly |
 | `W, A, S, D` | Move / Flight direction |
@@ -36,11 +40,13 @@ loadstring(game:HttpGet("YOUR_HOSTED_URL/EXECUTE_THIS.lua"))()
 
 ### ⚔️ Combat
 - **Smooth KillAura**: Natural camera lerping towards targets (`Camera.CFrame:Lerp`).
+- **Silent Aura**: Attack without rotating camera (stealth mode) 🆕
+- **Target Type Filter**: Choose between Players, Dummies, or All 🆕
 - **Target Modes**: Toggle between **Closest** and **Lowest Health**.
 - **Auto Weapon Equip**: Equips tools from backpack when targets enter range.
 - **Hitbox Expander / Reach**: Expands target RootParts up to 25 studs.
 - **Auto Clicker / Fast Attack**: Rapid attacks with configurable CPS.
-- **Target HUD**: Floating card showing target headshot avatar, name, distance, and health.
+- **Target HUD**: Floating card showing target avatar, name, distance, health & hunger 🆕
 
 ### 🏃 Movement
 - **Speed**: Configurable WalkSpeed (16 to 120 studs/s) with respawn persistence.
@@ -52,8 +58,10 @@ loadstring(game:HttpGet("YOUR_HOSTED_URL/EXECUTE_THIS.lua"))()
 
 ### 👁️ Visuals
 - **Player Chams (Highlight ESP)**: Built-in native Roblox Highlights (100% executor compatible, zero FPS drop).
-- **Name & Distance ESP**: Floating Billboard tags with live distance in studs.
-- **Health Bar ESP**: Dynamic green-yellow-red gradient health bars.
+- **Name & Health & Hunger ESP**: Floating tags with HP/MaxHP, hunger, and distance 🆕
+- **Player/Dummy Indicators**: Blue 👤 for players, Orange 🤖 for dummies 🆕
+- **Health Bar ESP**: Dynamic green-yellow-red gradient health bars with percentage-based colors.
+- **Smart Health Detection**: Supports Humanoid.Health AND Player attributes 🆕
 - **Fullbright**: Illuminates pitch black environments with instant toggle.
 - **Custom FOV**: Camera Field of View slider (70° - 120°).
 
@@ -94,3 +102,41 @@ DemiseRoblox/
 
 ## ⚠️ Disclaimer
 This software is intended strictly for educational and reverse-engineering research purposes.
+
+
+## 🎯 Latest Features (v2.0)
+
+### Health & Hunger System
+- ✅ Reads from `Player:GetAttribute("Health")` and `Player:GetAttribute("Hunger")`
+- ✅ Fallback support for Humanoid.Health (standard Roblox games)
+- ✅ Displays in both TargetHUD and ESP
+- ✅ Color-coded bars (Green → Yellow/Orange → Red)
+
+### Target Type Filtering
+- ✅ Filter between: **All** / **PlayersOnly** / **DummiesOnly**
+- ✅ Smart dummy detection from `Workspace.Dummies` folder
+- ✅ Visual indicators: 👤 Blue (players), 🤖 Orange (dummies)
+
+### Silent Aura Mode
+- ✅ Attack targets without rotating camera
+- ✅ Looks more legit than standard KillAura
+- ✅ Toggle in Combat tab
+
+### Custom Model Support
+- ✅ Multiple fallback detection: HumanoidRootPart → Torso → UpperTorso → PrimaryPart
+- ✅ Works with games that don't use standard Roblox character rigs
+- ✅ Attribute-based health system support
+
+---
+
+## 📚 Documentation
+
+- **[UPDATE-SUMMARY.md](UPDATE-SUMMARY.md)** - Complete changelog with all features
+- **[FEATURE-TARGET-TYPE-INDICATORS.md](FEATURE-TARGET-TYPE-INDICATORS.md)** - Target filtering guide
+- **[CUSTOM-MODEL-SUPPORT.md](CUSTOM-MODEL-SUPPORT.md)** - Technical details on character detection
+- **[GUI-GUIDE.md](GUI-GUIDE.md)** - GUI usage instructions
+- **[QUICK-START.txt](QUICK-START.txt)** - Quick reference card
+
+---
+
+Made with 💜 for Unstable SMP FFA
