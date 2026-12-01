@@ -10,31 +10,40 @@ A legitimate-looking, high-performance Roblox client with smooth KillAura, full 
 
 ## ⚡ Quick Start
 
-### 🎯 Option 1: Lite Version (Recommended - Won't Crash!)
+### 🎯 Option 1: Bypass Version (RECOMMENDED - Anti-Cheat Safe!)
+**Anti-cheat bypass with delayed activation:**
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS_BYPASS.lua"))()
+```
+
+**How it works:**
+1. Execute the script (it loads silently)
+2. Wait for `[Demise] Ready. Press INSERT to activate`
+3. **Press INSERT** after you spawn to activate
+4. **Press K** to toggle KillAura
+5. **Press F** to toggle Fly
+
+**Why this works:** Loads silently without triggering anti-cheat, only activates when YOU press INSERT!
+
+---
+
+### 🎮 Option 2: Lite Version (Basic Features)
 **Lightweight 16KB client with essential features:**
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS_LITE.lua"))()
 ```
 
 **Features:**
-- ✅ KillAura (with Silent Aura mode)
-- ✅ Fly (WASD + Space/Shift)
-- ✅ NoClip
-- ✅ BoxESP
-- ✅ Target filtering (Players/Dummies/All)
-- ✅ Compact GUI
-- ✅ **Won't crash your executor!**
-
-**Hotkeys:**
-- `RIGHT CTRL` - Toggle GUI
-- `K` - Toggle KillAura
-- `X` - Toggle Fly
-- `Z` - Toggle NoClip
-- `B` - Toggle BoxESP
+- ✅ KillAura (K key)
+- ✅ Fly (F key, WASD + Space/Shift)
+- ✅ Target filtering (Players only, >0 health)
+- ✅ **Anti-cheat safe!**
+- ✅ Manual activation (INSERT key)
+- ✅ Auto-cleanup on death/respawn
 
 ---
 
-### 🎮 Option 2: Loader with Game Selector
+### 🎮 Option 3: Loader with Game Selector
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/loader.lua"))()
 ```
@@ -43,7 +52,7 @@ Shows a game selector GUI and auto-detects your game. Now loads the lite version
 
 ---
 
-### 💪 Option 3: Full Version (Advanced Users - May Crash!)
+### 💪 Option 4: Full Version (Advanced Users - May Crash!)
 **Full 137KB client with ALL features (keybind manager, themes, etc.):**
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
