@@ -1,52 +1,70 @@
-# Demise Client v2.0
+# Demise Client v4.1
 
 > **⚠️ Note**: Compatible with **Unstable SMP FFA** - [Play Here](https://www.roblox.com/games/113284083387633/Unstable-SMP-FFA)
 
 A legitimate-looking, high-performance Roblox client with smooth KillAura, full Movement and Flight suites, native Highlight ESP, customizable Themes, and a modern dual-engine GUI.
 
-**Latest Update**: Health & Hunger system now supports Player attributes + Target type filtering (Players/Dummies/All)
+**Latest Update v4.1**: 🎮 **Advanced Keybind Manager** — Customize ALL module keybinds in Settings tab!
 
 ---
 
 ## ⚡ Quick Start
 
-### Method 1: Single-File Direct Execution (Recommended for Xeno)
-1. Open [EXECUTE_THIS.lua](file:///c:/Users/vitan/Desktop/DemiseRoblox/EXECUTE_THIS.lua)
+### Method 1: Loadstring (Recommended)
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
+```
+
+### Method 2: Single-File Direct Execution
+1. Open [EXECUTE_THIS.lua](https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua)
 2. Copy the entire file content (`Ctrl + A`, `Ctrl + C`)
 3. Open your executor (e.g. Xeno, Solara, Wave)
 4. Paste and click **Execute**
 
-### Method 2: Loadstring
-```lua
-loadstring(game:HttpGet("YOUR_HOSTED_URL/EXECUTE_THIS.lua"))()
-```
-
 ---
 
-## 🎮 Keybinds
+## 🎮 Default Keybinds (All Customizable!)
+
+> **NEW in v4.1:** All keybinds are now customizable in the Settings tab! See [KEYBIND-MANAGER-GUIDE.md](KEYBIND-MANAGER-GUIDE.md)
 
 | Key | Action |
 |-----|--------|
-| `RIGHT CTRL` | Open / Close Click GUI (Changed from Right Shift) |
-| `K` | Quick Toggle KillAura |
-| `X` | Quick Toggle Fly |
-| `W, A, S, D` | Move / Flight direction |
-| `Space` | Jump / Fly Upwards |
-| `LeftShift / Ctrl` | Fly Downwards |
+| `RIGHT CTRL` | Open / Close Click GUI |
+| `K` | Toggle KillAura |
+| `G` | Toggle Aimbot |
+| `X` | Toggle Fly |
+| `Z` | Toggle NoClip |
+| `H` | Toggle Hitbox Expander |
+| `N` | Toggle GodMode |
+| `V` | Toggle Chams |
+| `B` | Toggle BoxESP |
+| `R` | Toggle Radar |
+| `T` | Teleport to Target |
+
+**🔧 To customize:** Open GUI → Settings tab → MODULE KEYBINDS section → Click any button → Press new key
 
 ---
 
 ## 🚀 Feature Highlights
 
+### 🎮 NEW: Advanced Keybind Manager (v4.1)
+- ⌨️ **Customize ALL module keybinds** in the Settings tab
+- 🔄 **Real-time updates** — no restart needed
+- 🚫 **Conflict detection** — prevents duplicate keybinds
+- 💾 **Auto-save** — keybinds saved with your config
+- 👆 **Easy rebinding** — click button, press new key
+- 🗑️ **Right-click to unbind** any key
+- 📱 15+ keybindable modules
+
 ### ⚔️ Combat
 - **Smooth KillAura**: Natural camera lerping towards targets (`Camera.CFrame:Lerp`).
-- **Silent Aura**: Attack without rotating camera (stealth mode) 🆕
-- **Target Type Filter**: Choose between Players, Dummies, or All 🆕
+- **Silent Aura**: Attack without rotating camera (stealth mode)
+- **Target Type Filter**: Choose between Players, Dummies, or All
 - **Target Modes**: Toggle between **Closest** and **Lowest Health**.
 - **Auto Weapon Equip**: Equips tools from backpack when targets enter range.
 - **Hitbox Expander / Reach**: Expands target RootParts up to 25 studs.
 - **Auto Clicker / Fast Attack**: Rapid attacks with configurable CPS.
-- **Target HUD**: Floating card showing target avatar, name, distance, health & hunger 🆕
+- **Target HUD**: Floating card showing target avatar, name, distance, health & hunger
 
 ### 🏃 Movement
 - **Speed**: Configurable WalkSpeed (16 to 120 studs/s) with respawn persistence.
