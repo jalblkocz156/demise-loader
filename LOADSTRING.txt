@@ -1,0 +1,69 @@
+# Demise Loader - Loadstring Instructions
+
+## For the Multi-Game Loader (with Game Selector GUI):
+
+```lua
+loadstring(game:HttpGet("https://github.com/jalblkocz156/demise-loader/releases/download/v1.3.3/loader.lua"))()
+```
+
+This will show a GUI with:
+- Unstable SMP FFA
+- 1.8 KIT PVP
+- Auto-detection of your current game
+
+---
+
+## For Direct Unstable SMP FFA Client (no selector):
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
+```
+
+This loads the full v4.1 client directly for Unstable SMP FFA.
+
+---
+
+## Issue
+
+The problem is that the **GitHub release v1.3.3 needs to have the built files uploaded**.
+
+The release should contain:
+- loader.lua (the main loader UI)
+- registry.lua (game list)
+- unstablesmp.lua (Unstable SMP client module)
+- kitpvp18.lua (1.8 PVP client module)
+
+These files are built from the `src/` directory using the build script.
+
+---
+
+## Solution Options
+
+### Option 1: Build and Upload to Release v1.3.3
+1. Build the project: `bash tools/build.sh` (requires darklua)
+2. Upload files from `dist/` to GitHub release v1.3.3
+
+### Option 2: Create New Release v4.1.0
+1. Update VERSION in src/init.lua to "4.1.0"
+2. Add unstablesmp.lua module with EXECUTE_THIS.lua content
+3. Build and create new release with all files
+
+### Option 3: Use Main Branch Directly (Quick Fix)
+Update loader.lua to fetch from main branch instead of releases:
+
+```lua
+local BASE = "https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/src/"
+local loaderCode = game:HttpGet(BASE .. "init.lua", true)
+```
+
+---
+
+## Recommended: Quick Fix for Testing
+
+Use this loadstring to load from the src folder directly:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/src/init.lua"))()
+```
+
+This will load the loader UI directly from your src/init.lua without needing a release.

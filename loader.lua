@@ -1,22 +1,43 @@
 --[[
-    Demise Client v2.0 - Quick Loader
-    For single-file execution in Xeno, execute: EXECUTE_THIS.lua
+    ╔══════════════════════════════════════════════════════════════╗
+    ║           DEMISE LOADER v1.3.3                               ║
+    ║           Multi-Game Client with Game Selector               ║
+    ╚══════════════════════════════════════════════════════════════╝
+    
+    This loader shows a GUI with game selection:
+    - Unstable SMP FFA
+    - 1.8 KIT PVP
+    
+    It auto-detects your current game and loads the appropriate client.
 ]]
 
-print("[Demise] Starting Demise Client v2.0...")
+local VERSION = "1.3.3"
+local ORG = "jalblkocz156"
+local REPO = "demise-loader"
 
--- If EXECUTE_THIS.lua is available locally or pasted:
--- You can directly copy and run EXECUTE_THIS.lua for the full experience.
-loadfile = loadfile or readfile and function(path) return loadstring(readfile(path)) end
+-- QUICK FIX: Load directly from main branch src/ folder
+-- This avoids needing GitHub releases with built files
+getgenv().DemiseBase = ("https://raw.githubusercontent.com/%s/%s/main/src/"):format(ORG, REPO)
 
+print("[Demise] Starting Demise Loader v" .. VERSION .. "...")
+print("[Demise] Loading from GitHub main branch...")
+
+-- Load the main loader UI from GitHub src/init.lua
 local success, err = pcall(function()
-    if readfile and isfile and isfile("EXECUTE_THIS.lua") then
-        loadstring(readfile("EXECUTE_THIS.lua"))()
-    else
-        warn("[Demise] For Xeno, please copy & paste the entire contents of EXECUTE_THIS.lua into your executor.")
-    end
+	local loaderCode = game:HttpGet(getgenv().DemiseBase .. "init.lua", true)
+	local loaderFunc = loadstring(loaderCode)
+
+	if not loaderFunc then
+		error("Failed to compile loader")
+	end
+
+	-- Execute the loader
+	loaderFunc()
+	print("[Demise] Loader UI launched successfully!")
 end)
 
 if not success then
-    warn("[Demise] Loader info: " .. tostring(err))
+	warn("[DEMISE] ⚠️ Loader failed to start:", err)
+	warn("[DEMISE] Error:", tostring(err))
+	warn("[DEMISE] Repository:", ("https://github.com/%s/%s"):format(ORG, REPO))
 end
