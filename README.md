@@ -10,12 +10,25 @@ A legitimate-looking, high-performance Roblox client with smooth KillAura, full 
 
 ## ⚡ Quick Start
 
-### Method 1: Loadstring (Recommended)
+### Method 1: Multi-Game Loader (Recommended)
+Shows a game selector GUI with auto-detection:
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/loader.lua"))()
+```
+
+**Features:**
+- 🎮 Game selector GUI
+- 🔍 Auto-detects your current game
+- 📋 Supports multiple games (Unstable SMP FFA, 1.8 PVP)
+- 💜 Clean purple-themed UI
+
+### Method 2: Direct Client (Unstable SMP FFA Only)
+Loads the v4.1 client directly without the selector:
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
 ```
 
-### Method 2: Single-File Direct Execution
+### Method 3: Copy and Paste
 1. Open [EXECUTE_THIS.lua](https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua)
 2. Copy the entire file content (`Ctrl + A`, `Ctrl + C`)
 3. Open your executor (e.g. Xeno, Solara, Wave)
