@@ -24,12 +24,25 @@ local GOOD = Color3.fromRGB(96, 210, 140)
 local BAD = Color3.fromRGB(230, 100, 100)
 
 local function fetch(path: string): string
+	local url = BASE .. path
+	print("[Demise] Fetching:", url)
 	local ok, body = pcall(function()
-		return game:HttpGet(BASE .. path)
+		return game:HttpGet(url)
 	end)
-	if not ok or type(body) ~= "string" or #body < 16 then
+	if not ok then
+		warn("[Demise] HTTP error:", body)
 		error(("[Demise] could not fetch %s"):format(path), 2)
 	end
+	if type(body) ~= "string" then
+		warn("[Demise] Response is not a string, got:", type(body))
+		error(("[Demise] could not fetch %s"):format(path), 2)
+	end
+	if #body < 16 then
+		warn("[Demise] Response too short:", #body, "bytes")
+		warn("[Demise] Response content:", body)
+		error(("[Demise] could not fetch %s"):format(path), 2)
+	end
+	print("[Demise] Fetched successfully:", #body, "bytes")
 	return body
 end
 
