@@ -1,0 +1,11 @@
+# Instructions to Create Module Version
+
+The module version needs to:
+1. Remove the entire LoaderUI section (lines ~512-760)
+2. Remove the LoaderUI.Show() call at startup
+3. Start the client immediately with just notifications
+4. Keep all other features (Combat, Movement, Visuals, GUI, Keybind Manager)
+
+This should reduce the file from 137KB to around 100KB which should work.
+
+Alternatively, use the direct loadstring for EXECUTE_THIS.lua which works standalone.

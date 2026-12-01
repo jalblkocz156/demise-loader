@@ -10,23 +10,31 @@ A legitimate-looking, high-performance Roblox client with smooth KillAura, full 
 
 ## ⚡ Quick Start
 
-### Method 1: Multi-Game Loader (Recommended)
-Shows a game selector GUI with auto-detection:
+### 🎯 Recommended: Direct Client (Best Performance)
+Loads the full v4.1 client with keybind manager directly:
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
+```
+
+**Features:**
+- ✅ Full v4.1 client with all features
+- ⌨️ Advanced keybind manager (customize all keys)
+- 🎨 7 themes including Rainbow
+- 🎮 KillAura, Fly, ESP, Radar, and more
+- 💾 Config save/load system
+
+---
+
+### Method 2: Multi-Game Loader (Game Selector GUI)
+*Note: Currently loads test version. Use Method 1 for full client.*
+
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/loader.lua"))()
 ```
 
-**Features:**
-- 🎮 Game selector GUI
-- 🔍 Auto-detects your current game
-- 📋 Supports multiple games (Unstable SMP FFA, 1.8 PVP)
-- 💜 Clean purple-themed UI
+Shows a game selector GUI with auto-detection (test version only).
 
-### Method 2: Direct Client (Unstable SMP FFA Only)
-Loads the v4.1 client directly without the selector:
-```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
-```
+---
 
 ### Method 3: Copy and Paste
 1. Open [EXECUTE_THIS.lua](https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua)
