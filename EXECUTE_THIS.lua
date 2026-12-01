@@ -1,9 +1,9 @@
 --[[
     ╔══════════════════════════════════════════════════════════════════════════╗
-    ║                      DEMISE CLIENT  v4.0                                 ║
-    ║               MAXIMUM POWER EDITION  — ULTRA UPGRADE  —  2026           ║
+    ║                      DEMISE CLIENT  v4.1                                 ║
+    ║               MAXIMUM POWER EDITION  — KEYBIND UPDATE —  2026           ║
     ║                                                                          ║
-    ║  HOTKEYS (all rebindable in Settings):                                   ║
+    ║  HOTKEYS (all rebindable in Settings tab):                               ║
     ║    RIGHT CTRL  →  Open / Close GUI                                       ║
     ║    K           →  Toggle KillAura                                        ║
     ║    G           →  Toggle Aimbot                                          ║
@@ -15,6 +15,13 @@
     ║    B           →  Toggle BoxESP                                          ║
     ║    R           →  Toggle Radar                                           ║
     ║    T           →  Teleport to Target                                     ║
+    ║                                                                          ║
+    ║  NEW in v4.1: Advanced Keybind Manager!                                  ║
+    ║    - Customize ALL module keybinds in Settings tab                       ║
+    ║    - Conflict detection (no duplicate keybinds)                          ║
+    ║    - Keybinds save/load with config                                      ║
+    ║    - Click any keybind button, press a new key to rebind                 ║
+    ║    - Right-click to unbind a key                                         ║
     ║                                                                          ║
     ║  Paste entire file into Xeno / Solara / Wave and Execute.                ║
     ╚══════════════════════════════════════════════════════════════════════════╝
@@ -67,6 +74,68 @@ LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
 -- ============================================================================
+-- KEYBIND MANAGER SYSTEM
+-- ============================================================================
+local KeybindManager = {}
+KeybindManager.Binds = {} -- {moduleName = Enum.KeyCode}
+KeybindManager.Listening = nil
+KeybindManager.Callbacks = {}
+
+-- Readable key names
+function KeybindManager.GetKeyName(keyCode)
+	local name = tostring(keyCode):gsub("Enum%.KeyCode%.", "")
+	local replacements = {
+		LeftShift = "L-Shift",
+		RightShift = "R-Shift",
+		LeftControl = "L-Ctrl",
+		RightControl = "R-Ctrl",
+		LeftAlt = "L-Alt",
+		RightAlt = "R-Alt",
+	}
+	return replacements[name] or name
+end
+
+-- Start listening for a key press
+function KeybindManager.StartListening(moduleName, callback)
+	KeybindManager.Listening = {
+		module = moduleName,
+		callback = callback,
+	}
+end
+
+-- Stop listening
+function KeybindManager.StopListening()
+	KeybindManager.Listening = nil
+end
+
+-- Set a keybind (removes conflicts)
+function KeybindManager.SetBind(moduleName, keyCode)
+	-- Remove old bind if it exists on another module
+	for module, bind in pairs(KeybindManager.Binds) do
+		if bind == keyCode and module ~= moduleName then
+			KeybindManager.Binds[module] = nil
+		end
+	end
+	KeybindManager.Binds[moduleName] = keyCode
+	return true
+end
+
+-- Remove a keybind
+function KeybindManager.RemoveBind(moduleName)
+	KeybindManager.Binds[moduleName] = nil
+end
+
+-- Get bound key for a module
+function KeybindManager.GetBind(moduleName)
+	return KeybindManager.Binds[moduleName]
+end
+
+-- Register a callback for when a module's key is pressed
+function KeybindManager.RegisterCallback(moduleName, callback)
+	KeybindManager.Callbacks[moduleName] = callback
+end
+
+-- ============================================================================
 -- CLEANUP REGISTRY
 -- ============================================================================
 local Cleanups = { Connections = {}, Instances = {} }
@@ -80,7 +149,7 @@ local function RI(i)
 end
 
 -- ============================================================================
--- THEME ENGINE  (6 themes including Rainbow)
+-- THEME ENGINE & DESIGN TOKENS  (7 themes including live Rainbow)
 -- ============================================================================
 local ThemeList = {
 	"Demise Purple",
@@ -98,7 +167,7 @@ local ThemeColors = {
 	["Crimson Red"] = Color3.fromRGB(240, 60, 90),
 	["Gold Rush"] = Color3.fromRGB(255, 195, 50),
 	["Midnight Blue"] = Color3.fromRGB(60, 120, 255),
-	["Rainbow"] = Color3.fromRGB(255, 80, 80), -- updated live
+	["Rainbow"] = Color3.fromRGB(255, 80, 80),
 }
 local ActiveTheme = "Demise Purple"
 local RainbowHue = 0
@@ -106,13 +175,82 @@ local function Accent()
 	return ThemeColors[ActiveTheme]
 end
 
--- Rainbow ticker
+local UITheme = {
+	Bg = Color3.fromRGB(13, 14, 19),
+	Surface = Color3.fromRGB(20, 22, 29),
+	Elevated = Color3.fromRGB(28, 31, 41),
+	Hover = Color3.fromRGB(36, 40, 52),
+	Track = Color3.fromRGB(44, 48, 62),
+	Border = Color3.fromRGB(48, 52, 68),
+	Text = Color3.fromRGB(242, 244, 250),
+	Muted = Color3.fromRGB(145, 152, 172),
+	Danger = Color3.fromRGB(218, 66, 84),
+	RadiusWindow = 10,
+	RadiusCard = 6,
+	RadiusPill = 4,
+	TweenFast = TweenInfo.new(0.16, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+	TweenMed = TweenInfo.new(0.24, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+	TweenSpring = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+}
+
+local function Tween(inst, info, props)
+	local t = TweenService:Create(inst, info, props)
+	t:Play()
+	return t
+end
+
+local function Corner(parent, px)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, px or UITheme.RadiusCard)
+	c.Parent = parent
+	return c
+end
+
+local function Stroke(parent, color, thickness, transparency)
+	local s = Instance.new("UIStroke")
+	s.Color = color or UITheme.Border
+	s.Thickness = thickness or 1
+	s.Transparency = transparency or 0
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = parent
+	return s
+end
+
+-- Live accent registry: auto-prunes destroyed instances
+local AccentBindings = {}
+local function BindAccent(inst, applyFn)
+	table.insert(AccentBindings, { Inst = inst, Fn = applyFn })
+	pcall(applyFn, Accent(), inst)
+end
+
+local function RefreshAccents()
+	local c = Accent()
+	local write = 1
+	for i = 1, #AccentBindings do
+		local entry = AccentBindings[i]
+		if entry.Inst and entry.Inst.Parent then
+			pcall(entry.Fn, c, entry.Inst)
+			AccentBindings[write] = entry
+			write = write + 1
+		end
+	end
+	for i = write, #AccentBindings do
+		AccentBindings[i] = nil
+	end
+end
+
+local lastRainbowTick = 0
 RC(RunService.Heartbeat:Connect(function(dt)
 	if ActiveTheme ~= "Rainbow" then
 		return
 	end
 	RainbowHue = (RainbowHue + dt * 0.15) % 1
-	ThemeColors["Rainbow"] = Color3.fromHSV(RainbowHue, 1, 1)
+	ThemeColors["Rainbow"] = Color3.fromHSV(RainbowHue, 0.85, 1)
+	local now = tick()
+	if now - lastRainbowTick >= 0.05 then
+		lastRainbowTick = now
+		RefreshAccents()
+	end
 end))
 
 -- ============================================================================
@@ -198,6 +336,11 @@ local CONFIG_FILE = "demise_config.json"
 local function SaveConfig()
 	pcall(function()
 		if writefile then
+			-- Save keybinds as strings
+			Config.Keybinds = {}
+			for module, keyCode in pairs(KeybindManager.Binds) do
+				Config.Keybinds[module] = tostring(keyCode)
+			end
 			writefile(CONFIG_FILE, HttpService:JSONEncode(Config))
 		end
 	end)
@@ -212,6 +355,15 @@ local function LoadConfig()
 			if ok and type(data) == "table" then
 				for k, v in pairs(data) do
 					Config[k] = v
+				end
+				-- Load keybinds
+				if data.Keybinds then
+					for module, keyString in pairs(data.Keybinds) do
+						local keyCode = Enum.KeyCode[keyString:gsub("Enum%.KeyCode%.", "")]
+						if keyCode then
+							KeybindManager.SetBind(module, keyCode)
+						end
+					end
 				end
 			end
 		end
@@ -236,13 +388,14 @@ do
 	nGui.Parent = PlayerGui
 
 	local nContainer = Instance.new("Frame", nGui)
-	nContainer.Size = UDim2.new(0, 270, 1, -20)
-	nContainer.Position = UDim2.new(1, -280, 0, 10)
+	nContainer.Size = UDim2.new(0, 286, 1, -24)
+	nContainer.Position = UDim2.new(1, -298, 0, 12)
 	nContainer.BackgroundTransparency = 1
+	nContainer.ClipsDescendants = false
 	local nLayout = Instance.new("UIListLayout", nContainer)
 	nLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	nLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-	nLayout.Padding = UDim.new(0, 6)
+	nLayout.Padding = UDim.new(0, 8)
 
 	local notifCount = 0
 
@@ -251,65 +404,101 @@ do
 		color = color or Accent()
 		notifCount = notifCount + 1
 
-		local card = Instance.new("Frame", nContainer)
-		card.Name = "Toast"
-		card.Size = UDim2.new(1, 0, 0, 56)
-		card.Position = UDim2.new(1.1, 0, 0, 0)
-		card.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
-		card.BorderSizePixel = 0
-		card.LayoutOrder = notifCount
+		-- Cap stack at 5 visible toasts
+		local slots = {}
+		for _, ch in ipairs(nContainer:GetChildren()) do
+			if ch:IsA("Frame") then
+				table.insert(slots, ch)
+			end
+		end
+		if #slots >= 5 then
+			table.sort(slots, function(a, b)
+				return a.LayoutOrder < b.LayoutOrder
+			end)
+			pcall(function()
+				slots[1]:Destroy()
+			end)
+		end
 
-		local cc = Instance.new("UICorner", card)
-		cc.CornerRadius = UDim.new(0, 7)
-		local cs = Instance.new("UIStroke", card)
-		cs.Color = color
-		cs.Thickness = 1
+		-- Wrapper slot lets UIListLayout stack while card slides smoothly inside
+		local slot = Instance.new("Frame", nContainer)
+		slot.Name = "ToastSlot"
+		slot.Size = UDim2.new(1, 0, 0, 58)
+		slot.BackgroundTransparency = 1
+		slot.LayoutOrder = notifCount
+
+		local card = Instance.new("Frame", slot)
+		card.Name = "Toast"
+		card.Size = UDim2.new(1, 0, 1, 0)
+		card.Position = UDim2.new(1.12, 0, 0, 0)
+		card.BackgroundColor3 = UITheme.Surface
+		card.BackgroundTransparency = 0.08
+		card.BorderSizePixel = 0
+		card.ClipsDescendants = true
+		Corner(card, UITheme.RadiusCard)
+		Stroke(card, UITheme.Border, 1)
 
 		local strip = Instance.new("Frame", card)
-		strip.Size = UDim2.new(0, 4, 1, 0)
+		strip.Size = UDim2.new(0, 3, 1, -14)
+		strip.Position = UDim2.new(0, 7, 0, 7)
 		strip.BackgroundColor3 = color
 		strip.BorderSizePixel = 0
-		Instance.new("UICorner", strip).CornerRadius = UDim.new(1, 0)
+		Corner(strip, 2)
 
 		local tl = Instance.new("TextLabel", card)
-		tl.Size = UDim2.new(1, -20, 0, 20)
-		tl.Position = UDim2.new(0, 14, 0, 7)
+		tl.Size = UDim2.new(1, -26, 0, 18)
+		tl.Position = UDim2.new(0, 18, 0, 8)
 		tl.BackgroundTransparency = 1
 		tl.Text = title
-		tl.TextColor3 = Color3.fromRGB(255, 255, 255)
+		tl.TextColor3 = UITheme.Text
 		tl.TextSize = 13
 		tl.Font = Enum.Font.GothamBold
 		tl.TextXAlignment = Enum.TextXAlignment.Left
+		tl.TextTruncate = Enum.TextTruncate.AtEnd
 
 		local bl = Instance.new("TextLabel", card)
-		bl.Size = UDim2.new(1, -20, 0, 18)
-		bl.Position = UDim2.new(0, 14, 0, 28)
+		bl.Size = UDim2.new(1, -26, 0, 16)
+		bl.Position = UDim2.new(0, 18, 0, 28)
 		bl.BackgroundTransparency = 1
 		bl.Text = body
-		bl.TextColor3 = Color3.fromRGB(175, 175, 185)
-		bl.TextSize = 12
+		bl.TextColor3 = UITheme.Muted
+		bl.TextSize = 11
 		bl.Font = Enum.Font.Gotham
 		bl.TextXAlignment = Enum.TextXAlignment.Left
+		bl.TextTruncate = Enum.TextTruncate.AtEnd
 
-		TweenService:Create(
-			card,
-			TweenInfo.new(0.28, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
-			{ Position = UDim2.new(0, 0, 0, 0) }
-		):Play()
+		local timerBar = Instance.new("Frame", card)
+		timerBar.Size = UDim2.new(1, 0, 0, 2)
+		timerBar.Position = UDim2.new(0, 0, 1, -2)
+		timerBar.BackgroundColor3 = color
+		timerBar.BackgroundTransparency = 0.2
+		timerBar.BorderSizePixel = 0
+
+		Tween(card, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0, 0, 0, 0),
+		})
+		Tween(timerBar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+			Size = UDim2.new(0, 0, 0, 2),
+		})
 
 		task.delay(duration, function()
-			if not card or not card.Parent then
+			if not slot or not slot.Parent then
 				return
 			end
-			local t = TweenService:Create(
-				card,
-				TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In),
-				{ Position = UDim2.new(1.15, 0, 0, 0) }
+			Tween(card, TweenInfo.new(0.2, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+				Position = UDim2.new(1.12, 0, 0, 0),
+				BackgroundTransparency = 1,
+			})
+			local collapse = Tween(
+				slot,
+				TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut),
+				{
+					Size = UDim2.new(1, 0, 0, 0),
+				}
 			)
-			t:Play()
-			t.Completed:Connect(function()
+			collapse.Completed:Connect(function()
 				pcall(function()
-					card:Destroy()
+					slot:Destroy()
 				end)
 			end)
 		end)
@@ -332,60 +521,70 @@ do
 		sg.DisplayOrder = 999999
 		sg.Parent = PlayerGui
 
+		local closing = false
+		local dots = {}
+
 		local bg = Instance.new("Frame", sg)
 		bg.Size = UDim2.new(1, 0, 1, 0)
-		bg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+		bg.BackgroundColor3 = Color3.fromRGB(6, 7, 10)
 		bg.BorderSizePixel = 0
 
-		-- Particle effect (simple dots)
-		for i = 1, 18 do
+		local centerWrap = Instance.new("Frame", bg)
+		centerWrap.AnchorPoint = Vector2.new(0.5, 0.5)
+		centerWrap.Position = UDim2.new(0.5, 0, 0.5, 0)
+		centerWrap.Size = UDim2.new(0, 460, 0, 220)
+		centerWrap.BackgroundTransparency = 1
+		local wrapScale = Instance.new("UIScale", centerWrap)
+		wrapScale.Scale = 0.94
+		Tween(wrapScale, UITheme.TweenMed, { Scale = 1 })
+
+		-- Subtle ambient dots
+		for i = 1, 14 do
+			local dot = Instance.new("Frame", bg)
+			dot.Size = UDim2.new(0, math.random(2, 4), 0, math.random(2, 4))
+			dot.Position = UDim2.new(math.random(), 0, math.random(), 0)
+			dot.BackgroundColor3 = Accent()
+			dot.BackgroundTransparency = 0.65
+			dot.BorderSizePixel = 0
+			Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+			table.insert(dots, dot)
 			task.spawn(function()
-				local dot = Instance.new("Frame", bg)
-				dot.Size = UDim2.new(0, math.random(2, 5), 0, math.random(2, 5))
-				dot.Position = UDim2.new(math.random(), 0, math.random(), 0)
-				dot.BackgroundColor3 = Color3.fromHSV(math.random(), 0.8, 1)
-				dot.BackgroundTransparency = 0.4
-				dot.BorderSizePixel = 0
-				Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
-				while dot and dot.Parent do
-					TweenService:Create(
+				while not closing and dot and dot.Parent do
+					local d = math.random(3, 6)
+					Tween(
 						dot,
-						TweenInfo.new(
-							math.random(2, 5),
-							Enum.EasingStyle.Sine,
-							Enum.EasingDirection.InOut,
-							0,
-							true
-						),
-						{ Position = UDim2.new(math.random(), 0, math.random(), 0) }
-					):Play()
-					task.wait(math.random(2, 5))
+						TweenInfo.new(d, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+						{
+							Position = UDim2.new(math.random(), 0, math.random(), 0),
+						}
+					)
+					task.wait(d)
 				end
 			end)
 		end
 
-		local title = Instance.new("TextLabel", bg)
-		title.Size = UDim2.new(0, 500, 0, 90)
-		title.Position = UDim2.new(0.5, -250, 0.33, 0)
+		local title = Instance.new("TextLabel", centerWrap)
+		title.Size = UDim2.new(1, 0, 0, 82)
+		title.Position = UDim2.new(0, 0, 0, 10)
 		title.BackgroundTransparency = 1
 		title.Text = "demise"
-		title.TextColor3 = Color3.fromRGB(255, 255, 255)
-		title.TextSize = 82
+		title.TextColor3 = UITheme.Text
+		title.TextSize = 74
 		title.Font = Enum.Font.GothamBlack
 
-		local sub = Instance.new("TextLabel", bg)
-		sub.Size = UDim2.new(0, 500, 0, 24)
-		sub.Position = UDim2.new(0.5, -250, 0.5, -6)
+		local sub = Instance.new("TextLabel", centerWrap)
+		sub.Size = UDim2.new(1, 0, 0, 22)
+		sub.Position = UDim2.new(0, 0, 0, 94)
 		sub.BackgroundTransparency = 1
 		sub.Text = "v4.0  ·  Ultra Edition"
 		sub.TextColor3 = Accent()
-		sub.TextSize = 15
+		sub.TextSize = 14
 		sub.Font = Enum.Font.GothamBold
 
-		local barBg = Instance.new("Frame", bg)
-		barBg.Size = UDim2.new(0, 440, 0, 5)
-		barBg.Position = UDim2.new(0.5, -220, 0.59, 0)
-		barBg.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
+		local barBg = Instance.new("Frame", centerWrap)
+		barBg.Size = UDim2.new(1, -20, 0, 6)
+		barBg.Position = UDim2.new(0, 10, 0, 140)
+		barBg.BackgroundColor3 = UITheme.Elevated
 		barBg.BorderSizePixel = 0
 		Instance.new("UICorner", barBg).CornerRadius = UDim.new(1, 0)
 
@@ -395,21 +594,21 @@ do
 		bar.BorderSizePixel = 0
 		Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
 
-		local statusLbl = Instance.new("TextLabel", bg)
-		statusLbl.Size = UDim2.new(0, 440, 0, 22)
-		statusLbl.Position = UDim2.new(0.5, -220, 0.635, 0)
+		local statusLbl = Instance.new("TextLabel", centerWrap)
+		statusLbl.Size = UDim2.new(1, -20, 0, 20)
+		statusLbl.Position = UDim2.new(0, 10, 0, 156)
 		statusLbl.BackgroundTransparency = 1
 		statusLbl.Text = "Initializing... 0%"
-		statusLbl.TextColor3 = Color3.fromRGB(180, 180, 190)
-		statusLbl.TextSize = 14
+		statusLbl.TextColor3 = UITheme.Muted
+		statusLbl.TextSize = 13
 		statusLbl.Font = Enum.Font.Gotham
 
 		local verLbl = Instance.new("TextLabel", bg)
 		verLbl.Size = UDim2.new(0, 440, 0, 20)
-		verLbl.Position = UDim2.new(0.5, -220, 0.92, 0)
+		verLbl.Position = UDim2.new(0.5, -220, 1, -36)
 		verLbl.BackgroundTransparency = 1
 		verLbl.Text = "Demise Client v4.0  ·  Ultra Edition"
-		verLbl.TextColor3 = Color3.fromRGB(90, 90, 100)
+		verLbl.TextColor3 = Color3.fromRGB(95, 100, 118)
 		verLbl.TextSize = 12
 		verLbl.Font = Enum.Font.Gotham
 
@@ -428,12 +627,14 @@ do
 		local conn
 		conn = RunService.Heartbeat:Connect(function()
 			local p = math.min((tick() - t0) / duration, 1)
-			bar.Size = UDim2.new(p, 0, 1, 0)
+			local eased = 1 - (1 - p) * (1 - p)
+			bar.Size = UDim2.new(eased, 0, 1, 0)
 			bar.BackgroundColor3 = Accent()
 			local idx = math.min(math.floor(p * #msgs) + 1, #msgs)
 			statusLbl.Text = msgs[idx] .. " " .. math.floor(p * 100) .. "%"
 			if p >= 1 then
 				conn:Disconnect()
+				closing = true
 				pcall(function()
 					local snd = Instance.new("Sound")
 					snd.SoundId = "rbxassetid://3398620867"
@@ -451,14 +652,20 @@ do
 					snd:Play()
 					game:GetService("Debris"):AddItem(snd, 5)
 				end)
-				task.wait(0.3)
-				local fi = TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-				TweenService:Create(bg, fi, { BackgroundTransparency = 1 }):Play()
-				TweenService:Create(title, fi, { TextTransparency = 1 }):Play()
-				TweenService:Create(statusLbl, fi, { TextTransparency = 1 }):Play()
-				TweenService:Create(sub, fi, { TextTransparency = 1 }):Play()
-				TweenService:Create(verLbl, fi, { TextTransparency = 1 }):Play()
-				task.delay(0.75, function()
+				task.wait(0.25)
+				local fi = TweenInfo.new(0.55, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
+				Tween(wrapScale, fi, { Scale = 1.04 })
+				Tween(bg, fi, { BackgroundTransparency = 1 })
+				Tween(barBg, fi, { BackgroundTransparency = 1 })
+				Tween(bar, fi, { BackgroundTransparency = 1 })
+				Tween(title, fi, { TextTransparency = 1 })
+				Tween(statusLbl, fi, { TextTransparency = 1 })
+				Tween(sub, fi, { TextTransparency = 1 })
+				Tween(verLbl, fi, { TextTransparency = 1 })
+				for _, d in ipairs(dots) do
+					Tween(d, fi, { BackgroundTransparency = 1 })
+				end
+				task.delay(0.6, function()
 					pcall(function()
 						sg:Destroy()
 					end)
@@ -488,36 +695,37 @@ do
 
 	local card = Instance.new("Frame", sg)
 	card.Name = "Card"
-	card.Size = UDim2.new(0, 270, 0, 110)
-	card.Position = UDim2.new(0.5, -135, 0.73, 0)
-	card.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+	card.Size = UDim2.new(0, 276, 0, 108)
+	card.Position = UDim2.new(0.5, -138, 0.73, 0)
+	card.BackgroundColor3 = UITheme.Surface
+	card.BackgroundTransparency = 0.08
 	card.BorderSizePixel = 0
 	card.Visible = false
-	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 8)
-	local cs = Instance.new("UIStroke", card)
-	cs.Color = Color3.fromRGB(50, 50, 65)
-	cs.Thickness = 1.2
+	Corner(card, UITheme.RadiusCard + 2)
+	local cs = Stroke(card, UITheme.Border, 1.2)
+	local cardScale = Instance.new("UIScale", card)
+	cardScale.Scale = 0.92
 
 	local avatar = Instance.new("ImageLabel", card)
 	avatar.Size = UDim2.new(0, 60, 0, 60)
 	avatar.Position = UDim2.new(0, 10, 0, 10)
-	avatar.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+	avatar.BackgroundColor3 = UITheme.Elevated
 	avatar.BorderSizePixel = 0
-	Instance.new("UICorner", avatar).CornerRadius = UDim.new(0, 6)
+	Corner(avatar, UITheme.RadiusCard)
 
 	local nameL = Instance.new("TextLabel", card)
-	nameL.Size = UDim2.new(0, 185, 0, 18)
-	nameL.Position = UDim2.new(0, 76, 0, 8)
+	nameL.Size = UDim2.new(0, 186, 0, 18)
+	nameL.Position = UDim2.new(0, 78, 0, 8)
 	nameL.BackgroundTransparency = 1
-	nameL.TextColor3 = Color3.fromRGB(255, 255, 255)
+	nameL.TextColor3 = UITheme.Text
 	nameL.TextSize = 14
 	nameL.Font = Enum.Font.GothamBold
 	nameL.TextXAlignment = Enum.TextXAlignment.Left
 	nameL.TextTruncate = Enum.TextTruncate.AtEnd
 
 	local pingL = Instance.new("TextLabel", card)
-	pingL.Size = UDim2.new(0, 185, 0, 13)
-	pingL.Position = UDim2.new(0, 76, 0, 27)
+	pingL.Size = UDim2.new(0, 186, 0, 13)
+	pingL.Position = UDim2.new(0, 78, 0, 27)
 	pingL.BackgroundTransparency = 1
 	pingL.TextColor3 = Color3.fromRGB(100, 220, 255)
 	pingL.TextSize = 11
@@ -525,18 +733,18 @@ do
 	pingL.TextXAlignment = Enum.TextXAlignment.Left
 
 	local distL = Instance.new("TextLabel", card)
-	distL.Size = UDim2.new(0, 185, 0, 13)
-	distL.Position = UDim2.new(0, 76, 0, 41)
+	distL.Size = UDim2.new(0, 130, 0, 13)
+	distL.Position = UDim2.new(0, 78, 0, 42)
 	distL.BackgroundTransparency = 1
-	distL.TextColor3 = Color3.fromRGB(155, 155, 170)
+	distL.TextColor3 = UITheme.Muted
 	distL.TextSize = 11
 	distL.Font = Enum.Font.Gotham
 	distL.TextXAlignment = Enum.TextXAlignment.Left
 
 	local hpBg = Instance.new("Frame", card)
-	hpBg.Size = UDim2.new(0, 170, 0, 8)
-	hpBg.Position = UDim2.new(0, 76, 0, 58)
-	hpBg.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+	hpBg.Size = UDim2.new(0, 184, 0, 7)
+	hpBg.Position = UDim2.new(0, 78, 0, 60)
+	hpBg.BackgroundColor3 = UITheme.Elevated
 	hpBg.BorderSizePixel = 0
 	Instance.new("UICorner", hpBg).CornerRadius = UDim.new(1, 0)
 	local hpFill = Instance.new("Frame", hpBg)
@@ -546,18 +754,18 @@ do
 	Instance.new("UICorner", hpFill).CornerRadius = UDim.new(1, 0)
 
 	local hpL = Instance.new("TextLabel", card)
-	hpL.Size = UDim2.new(0, 55, 0, 13)
-	hpL.Position = UDim2.new(1, -58, 0, 41)
+	hpL.Size = UDim2.new(0, 60, 0, 13)
+	hpL.Position = UDim2.new(1, -68, 0, 42)
 	hpL.BackgroundTransparency = 1
-	hpL.TextColor3 = Color3.fromRGB(200, 200, 210)
+	hpL.TextColor3 = UITheme.Text
 	hpL.TextSize = 11
 	hpL.Font = Enum.Font.GothamBold
 	hpL.TextXAlignment = Enum.TextXAlignment.Right
 
 	local hunBg = Instance.new("Frame", card)
-	hunBg.Size = UDim2.new(0, 170, 0, 5)
-	hunBg.Position = UDim2.new(0, 76, 0, 74)
-	hunBg.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+	hunBg.Size = UDim2.new(0, 184, 0, 5)
+	hunBg.Position = UDim2.new(0, 78, 0, 74)
+	hunBg.BackgroundColor3 = UITheme.Elevated
 	hunBg.BorderSizePixel = 0
 	hunBg.Visible = false
 	Instance.new("UICorner", hunBg).CornerRadius = UDim.new(1, 0)
@@ -568,8 +776,8 @@ do
 	Instance.new("UICorner", hunFill).CornerRadius = UDim.new(1, 0)
 
 	local hunL = Instance.new("TextLabel", card)
-	hunL.Size = UDim2.new(0, 185, 0, 12)
-	hunL.Position = UDim2.new(0, 76, 0, 84)
+	hunL.Size = UDim2.new(0, 184, 0, 12)
+	hunL.Position = UDim2.new(0, 78, 0, 84)
 	hunL.BackgroundTransparency = 1
 	hunL.TextColor3 = Color3.fromRGB(255, 180, 80)
 	hunL.TextSize = 10
@@ -577,48 +785,85 @@ do
 	hunL.TextXAlignment = Enum.TextXAlignment.Left
 	hunL.Visible = false
 
+	BindAccent(cs, function(c)
+		cs.Color = c
+	end)
+
 	local lastTarget = nil
+	local lastShowing = false
+	local thumbToken = 0
 
 	function TargetHUD.Update(data)
 		if not data then
-			card.Visible = false
-			lastTarget = nil
+			if lastShowing then
+				lastShowing = false
+				lastTarget = nil
+				local hideT = Tween(cardScale, UITheme.TweenFast, { Scale = 0.92 })
+				Tween(card, UITheme.TweenFast, { BackgroundTransparency = 1 })
+				hideT.Completed:Connect(function()
+					if not lastShowing then
+						card.Visible = false
+					end
+				end)
+			end
 			return
 		end
-		card.Visible = true
-		if lastTarget ~= data.Player then
-			lastTarget = data.Player
-			nameL.Text = (data.DisplayName or "?") .. (data.IsDummy and " (Dummy)" or " (Player)")
+
+		if not lastShowing then
+			lastShowing = true
+			card.Visible = true
+			cardScale.Scale = 0.92
+			card.BackgroundTransparency = 0.45
+			Tween(cardScale, UITheme.TweenFast, { Scale = 1 })
+			Tween(card, UITheme.TweenFast, { BackgroundTransparency = 0.08 })
+		end
+
+		local targetKey = data.Player or data.Character
+		if lastTarget ~= targetKey then
+			lastTarget = targetKey
+			nameL.Text = (data.DisplayName or "?") .. (data.IsDummy and " · Dummy" or "")
 			if data.Player then
-				pcall(function()
-					avatar.Image = Players:GetUserThumbnailAsync(
-						data.Player.UserId,
-						Enum.ThumbnailType.HeadShot,
-						Enum.ThumbnailSize.Size60x60
-					)
+				thumbToken = thumbToken + 1
+				local myToken = thumbToken
+				local plr = data.Player
+				avatar.Image = ""
+				task.spawn(function()
+					local ok, img = pcall(function()
+						return Players:GetUserThumbnailAsync(
+							plr.UserId,
+							Enum.ThumbnailType.HeadShot,
+							Enum.ThumbnailSize.Size60x60
+						)
+					end)
+					if ok and img and myToken == thumbToken and avatar and avatar.Parent then
+						avatar.Image = img
+					end
 				end)
-				-- Ping
 				local ok, ping = pcall(function()
 					return math.floor(data.Player:GetNetworkPing() * 1000)
 				end)
-				pingL.Text = ok and ("🌐 " .. ping .. "ms") or "🌐 ? ms"
-				pingL.TextColor3 = (ok and ping < 80) and Color3.fromRGB(100, 255, 100)
-					or (ok and ping < 150) and Color3.fromRGB(255, 200, 50)
-					or Color3.fromRGB(255, 80, 80)
+				pingL.Text = ok and ("Ping " .. ping .. "ms") or "Ping --"
+				pingL.TextColor3 = (ok and ping < 80) and Color3.fromRGB(100, 235, 130)
+					or (ok and ping < 150) and Color3.fromRGB(255, 200, 75)
+					or Color3.fromRGB(240, 80, 90)
 			else
 				avatar.Image = ""
 				pingL.Text = "NPC / Dummy"
+				pingL.TextColor3 = UITheme.Muted
 			end
 		end
-		distL.Text = string.format("📍 %.1f studs", data.Distance)
+		distL.Text = string.format("%.1f studs", data.Distance)
 		local hp, mhp = GetHealth(data.Player, data.Humanoid)
 		if hp and mhp and mhp > 0 then
 			local pct = math.clamp(hp / mhp, 0, 1)
-			hpFill.Size = UDim2.new(pct, 0, 1, 0)
-			hpL.Text = string.format("%d HP", math.floor(hp))
-			hpFill.BackgroundColor3 = pct > 0.5 and Accent()
+			local hpCol = pct > 0.5 and Accent()
 				or pct > 0.25 and Color3.fromRGB(240, 175, 45)
 				or Color3.fromRGB(240, 55, 55)
+			Tween(hpFill, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.new(pct, 0, 1, 0),
+				BackgroundColor3 = hpCol,
+			})
+			hpL.Text = string.format("%d HP", math.floor(hp))
 		else
 			hpL.Text = "? HP"
 			hpFill.Size = UDim2.new(1, 0, 1, 0)
@@ -628,11 +873,13 @@ do
 			hunBg.Visible = true
 			hunL.Visible = true
 			local hp2 = math.clamp(hun / mhun, 0, 1)
-			hunFill.Size = UDim2.new(hp2, 0, 1, 0)
-			hunL.Text = string.format("🍖 %d / %d", math.floor(hun), math.floor(mhun))
-			hunFill.BackgroundColor3 = hp2 > 0.6 and Color3.fromRGB(100, 255, 100)
+			Tween(hunFill, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.new(hp2, 0, 1, 0),
+			})
+			hunL.Text = string.format("Hunger %d / %d", math.floor(hun), math.floor(mhun))
+			hunFill.BackgroundColor3 = hp2 > 0.6 and Color3.fromRGB(100, 235, 130)
 				or hp2 > 0.3 and Color3.fromRGB(255, 180, 80)
-				or Color3.fromRGB(255, 80, 80)
+				or Color3.fromRGB(240, 80, 80)
 		else
 			hunBg.Visible = false
 			hunL.Visible = false
@@ -681,6 +928,9 @@ do
 				f.BackgroundColor3 = Accent()
 				f.BorderSizePixel = 0
 				Instance.new("UICorner", f).CornerRadius = UDim.new(1, 0)
+				BindAccent(f, function(c)
+					f.BackgroundColor3 = c
+				end)
 				return f
 			end
 			local s = CrosshairModule.Style
@@ -696,11 +946,15 @@ do
 				mkLine(20, 2, 0, 0)
 				mkLine(2, 20, 0, 0)
 			elseif s == "Circle" then
-				-- small dot ring
-				for i = 1, 24 do
-					local a = (i / 24) * math.pi * 2
-					mkLine(3, 3, math.cos(a) * 10, math.sin(a) * 10)
-				end
+				local ring = Instance.new("Frame", center)
+				ring.AnchorPoint = Vector2.new(0.5, 0.5)
+				ring.Size = UDim2.new(0, 20, 0, 20)
+				ring.BackgroundTransparency = 1
+				Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
+				local rs = Stroke(ring, Accent(), 1.5)
+				BindAccent(rs, function(c)
+					rs.Color = c
+				end)
 				mkLine(4, 4, 0, 0)
 			end
 		else
@@ -720,8 +974,18 @@ end
 local FOVCircle = {}
 do
 	local sg = nil
+	local ring = nil
 	FOVCircle.Enabled = false
 	FOVCircle.Radius = 120
+
+	function FOVCircle.SetRadius(r)
+		FOVCircle.Radius = r
+		if ring and ring.Parent then
+			Tween(ring, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.new(0, r * 2, 0, r * 2),
+			})
+		end
+	end
 
 	function FOVCircle.Toggle(state)
 		FOVCircle.Enabled = (state ~= nil) and state or not FOVCircle.Enabled
@@ -741,28 +1005,19 @@ do
 			sg.DisplayOrder = 999997
 			sg.Parent = PlayerGui
 
-			local container = Instance.new("Frame", sg)
-			container.AnchorPoint = Vector2.new(0.5, 0.5)
-			container.Position = UDim2.new(0.5, 0, 0.5, 0)
-			container.Size = UDim2.new(0, 0, 0, 0)
-			container.BackgroundTransparency = 1
-
 			local r = FOVCircle.Radius
-			local segs = 72
-			for i = 1, segs do
-				local angle = (i / segs) * math.pi * 2
-				local nx = math.cos(angle) * r
-				local ny = math.sin(angle) * r
-				local dot = Instance.new("Frame", container)
-				dot.Size = UDim2.new(0, 3, 0, 3)
-				dot.AnchorPoint = Vector2.new(0.5, 0.5)
-				dot.Position = UDim2.new(0, nx, 0, ny)
-				dot.BackgroundColor3 = Accent()
-				dot.BackgroundTransparency = 0.3
-				dot.BorderSizePixel = 0
-				Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
-			end
+			ring = Instance.new("Frame", sg)
+			ring.AnchorPoint = Vector2.new(0.5, 0.5)
+			ring.Position = UDim2.new(0.5, 0, 0.5, 0)
+			ring.Size = UDim2.new(0, r * 2, 0, r * 2)
+			ring.BackgroundTransparency = 1
+			Instance.new("UICorner", ring).CornerRadius = UDim.new(1, 0)
+			local rs = Stroke(ring, Accent(), 1.5, 0.28)
+			BindAccent(rs, function(c)
+				rs.Color = c
+			end)
 		else
+			ring = nil
 			if sg then
 				pcall(function()
 					sg:Destroy()
@@ -779,11 +1034,17 @@ end
 local Radar = {}
 do
 	local sg = nil
+	local conn = nil
 	Radar.Enabled = false
 	Radar.Scale = 6 -- studs per pixel
 
 	function Radar.Toggle(state)
-		Radar.Enabled = (state ~= nil) and state or not Radar.Enabled
+		local nextState = (state ~= nil) and state or not Radar.Enabled
+		if conn then
+			conn:Disconnect()
+			conn = nil
+		end
+		Radar.Enabled = nextState
 		if Radar.Enabled then
 			if sg then
 				pcall(function()
@@ -799,52 +1060,56 @@ do
 			sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			sg.DisplayOrder = 1000002
 			sg.Parent = PlayerGui
-			RI(sg)
 
 			local SIZE = 170
 			local radarBg = Instance.new("Frame", sg)
 			radarBg.Size = UDim2.new(0, SIZE, 0, SIZE)
 			radarBg.Position = UDim2.new(1, -(SIZE + 12), 0, 52)
-			radarBg.BackgroundColor3 = Color3.fromRGB(14, 14, 20)
-			radarBg.BackgroundTransparency = 0.15
+			radarBg.BackgroundColor3 = UITheme.Bg
+			radarBg.BackgroundTransparency = 0.14
 			radarBg.BorderSizePixel = 0
 			Instance.new("UICorner", radarBg).CornerRadius = UDim.new(1, 0)
-			Instance.new("UIStroke", radarBg).Color = Accent()
+			local rs = Stroke(radarBg, Accent(), 1.2)
+			local radarScale = Instance.new("UIScale", radarBg)
+			radarScale.Scale = 0.9
+			Tween(radarScale, UITheme.TweenFast, { Scale = 1 })
 
-			-- Cross-hairs
 			local ch = Instance.new("Frame", radarBg)
 			ch.Size = UDim2.new(1, 0, 0, 1)
 			ch.Position = UDim2.new(0, 0, 0.5, 0)
-			ch.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+			ch.BackgroundColor3 = UITheme.Border
 			ch.BorderSizePixel = 0
 			local cv = Instance.new("Frame", radarBg)
 			cv.Size = UDim2.new(0, 1, 1, 0)
 			cv.Position = UDim2.new(0.5, 0, 0, 0)
-			cv.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+			cv.BackgroundColor3 = UITheme.Border
 			cv.BorderSizePixel = 0
 
-			-- Self dot
 			local selfDot = Instance.new("Frame", radarBg)
 			selfDot.Size = UDim2.new(0, 7, 0, 7)
 			selfDot.AnchorPoint = Vector2.new(0.5, 0.5)
 			selfDot.Position = UDim2.new(0.5, 0, 0.5, 0)
-			selfDot.BackgroundColor3 = Color3.fromRGB(100, 255, 100)
+			selfDot.BackgroundColor3 = Color3.fromRGB(100, 235, 130)
 			selfDot.BorderSizePixel = 0
 			Instance.new("UICorner", selfDot).CornerRadius = UDim.new(1, 0)
 
-			-- Label
 			local radarLbl = Instance.new("TextLabel", radarBg)
 			radarLbl.Size = UDim2.new(1, 0, 0, 14)
-			radarLbl.Position = UDim2.new(0, 0, 1, -14)
+			radarLbl.Position = UDim2.new(0, 0, 1, -16)
 			radarLbl.BackgroundTransparency = 1
-			radarLbl.Text = "RADAR"
+			radarLbl.Text = "Radar"
 			radarLbl.TextColor3 = Accent()
 			radarLbl.TextSize = 10
 			radarLbl.Font = Enum.Font.GothamBold
 
-			local dots = {} -- entity -> Frame
+			BindAccent(radarBg, function(c)
+				rs.Color = c
+				radarLbl.TextColor3 = c
+			end)
 
-			RC(RunService.RenderStepped:Connect(function()
+			local dots = {}
+
+			conn = RC(RunService.RenderStepped:Connect(function()
 				if not Radar.Enabled then
 					return
 				end
@@ -852,9 +1117,7 @@ do
 				if not myRoot then
 					return
 				end
-				local myCF = myRoot.CFrame
 
-				-- Remove stale dots
 				local alive = {}
 				for _, p in ipairs(Players:GetPlayers()) do
 					if p ~= LocalPlayer then
@@ -870,27 +1133,25 @@ do
 					end
 				end
 
+				local camY = Camera.CFrame.LookVector
+				local camYaw = math.atan2(camY.X, camY.Z)
+				local cosY, sinY = math.cos(-camYaw), math.sin(-camYaw)
 				for _, p in ipairs(Players:GetPlayers()) do
 					if p ~= LocalPlayer and p.Character then
 						local root = p.Character:FindFirstChild("HumanoidRootPart")
 						if root then
 							local diff = root.Position - myRoot.Position
-							-- rotate by camera yaw
-							local camY = Camera.CFrame.LookVector
-							local camYaw = math.atan2(camY.X, camY.Z)
-							local rx = diff.X * math.cos(-camYaw) - diff.Z * math.sin(-camYaw)
-							local rz = diff.X * math.sin(-camYaw) + diff.Z * math.cos(-camYaw)
-							local px = SIZE / 2 + rx / Radar.Scale
-							local py = SIZE / 2 + rz / Radar.Scale
-							px = math.clamp(px, 4, SIZE - 4)
-							py = math.clamp(py, 4, SIZE - 4)
+							local rx = diff.X * cosY - diff.Z * sinY
+							local rz = diff.X * sinY + diff.Z * cosY
+							local px = math.clamp(SIZE / 2 + rx / Radar.Scale, 6, SIZE - 6)
+							local py = math.clamp(SIZE / 2 + rz / Radar.Scale, 6, SIZE - 6)
 
 							local dot = dots[p]
 							if not dot then
 								dot = Instance.new("Frame", radarBg)
 								dot.Size = UDim2.new(0, 7, 0, 7)
 								dot.AnchorPoint = Vector2.new(0.5, 0.5)
-								dot.BackgroundColor3 = Color3.fromRGB(255, 80, 80)
+								dot.BackgroundColor3 = UITheme.Danger
 								dot.BorderSizePixel = 0
 								Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 								dots[p] = dot
@@ -909,7 +1170,9 @@ do
 				end)
 				sg = nil
 			end
-			Notify("Visuals", "Radar: OFF", 2)
+			if state == nil then
+				Notify("Visuals", "Radar: OFF", 2)
+			end
 		end
 	end
 end
@@ -3457,11 +3720,181 @@ local ClickGUI = (function()
 		end, nl())
 
 		MakeSeparator(cf, nl())
-		MakeLabel(cf, "⌨️  KEYBINDS", nil, nl())
-		MakeKeybind(cf, "Open / Close GUI", GUI.OpenKey, function(k)
-			GUI.OpenKey = k
-			Notify("Settings", "GUI key: " .. k.Name, 2)
+		MakeLabel(cf, "⌨️  MODULE KEYBINDS", nil, nl())
+
+		-- GUI Toggle
+		MakeKeybind(
+			cf,
+			"Open / Close GUI",
+			KeybindManager.GetBind("gui") or Enum.KeyCode.RightControl,
+			function(k)
+				KeybindManager.SetBind("gui", k)
+				Notify("Settings", "GUI key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		-- Combat keybinds
+		MakeKeybind(
+			cf,
+			"Toggle KillAura",
+			KeybindManager.GetBind("killAura") or Enum.KeyCode.K,
+			function(k)
+				KeybindManager.SetBind("killAura", k)
+				Notify("Settings", "KillAura key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle Aimbot",
+			KeybindManager.GetBind("aimbot") or Enum.KeyCode.G,
+			function(k)
+				KeybindManager.SetBind("aimbot", k)
+				Notify("Settings", "Aimbot key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle Hitbox",
+			KeybindManager.GetBind("hitbox") or Enum.KeyCode.H,
+			function(k)
+				KeybindManager.SetBind("hitbox", k)
+				Notify("Settings", "Hitbox key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle GodMode",
+			KeybindManager.GetBind("godMode") or Enum.KeyCode.N,
+			function(k)
+				KeybindManager.SetBind("godMode", k)
+				Notify("Settings", "GodMode key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Teleport to Target",
+			KeybindManager.GetBind("teleportTarget") or Enum.KeyCode.T,
+			function(k)
+				KeybindManager.SetBind("teleportTarget", k)
+				Notify("Settings", "TeleportTarget key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		-- Movement keybinds
+		MakeKeybind(cf, "Toggle Fly", KeybindManager.GetBind("fly") or Enum.KeyCode.X, function(k)
+			KeybindManager.SetBind("fly", k)
+			Notify("Settings", "Fly key: " .. KeybindManager.GetKeyName(k), 2)
 		end, nl())
+
+		MakeKeybind(
+			cf,
+			"Toggle NoClip",
+			KeybindManager.GetBind("noClip") or Enum.KeyCode.Z,
+			function(k)
+				KeybindManager.SetBind("noClip", k)
+				Notify("Settings", "NoClip key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle Speed",
+			KeybindManager.GetBind("speed") or Enum.KeyCode.Unknown,
+			function(k)
+				KeybindManager.SetBind("speed", k)
+				Notify("Settings", "Speed key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle Infinite Jump",
+			KeybindManager.GetBind("infJump") or Enum.KeyCode.Unknown,
+			function(k)
+				KeybindManager.SetBind("infJump", k)
+				Notify("Settings", "InfJump key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		-- Visuals keybinds
+		MakeKeybind(
+			cf,
+			"Toggle Chams",
+			KeybindManager.GetBind("chams") or Enum.KeyCode.V,
+			function(k)
+				KeybindManager.SetBind("chams", k)
+				Notify("Settings", "Chams key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle BoxESP",
+			KeybindManager.GetBind("boxESP") or Enum.KeyCode.B,
+			function(k)
+				KeybindManager.SetBind("boxESP", k)
+				Notify("Settings", "BoxESP key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle NameESP",
+			KeybindManager.GetBind("nameESP") or Enum.KeyCode.Unknown,
+			function(k)
+				KeybindManager.SetBind("nameESP", k)
+				Notify("Settings", "NameESP key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle Tracers",
+			KeybindManager.GetBind("tracers") or Enum.KeyCode.Unknown,
+			function(k)
+				KeybindManager.SetBind("tracers", k)
+				Notify("Settings", "Tracers key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle Radar",
+			KeybindManager.GetBind("radar") or Enum.KeyCode.R,
+			function(k)
+				KeybindManager.SetBind("radar", k)
+				Notify("Settings", "Radar key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
+
+		MakeKeybind(
+			cf,
+			"Toggle Fullbright",
+			KeybindManager.GetBind("fullbright") or Enum.KeyCode.Unknown,
+			function(k)
+				KeybindManager.SetBind("fullbright", k)
+				Notify("Settings", "Fullbright key: " .. KeybindManager.GetKeyName(k), 2)
+			end,
+			nl()
+		)
 
 		MakeSeparator(cf, nl())
 		MakeLabel(cf, "🖥️  INTERFACE", nil, nl())
@@ -3536,7 +3969,7 @@ local ClickGUI = (function()
 		local info = Instance.new("TextLabel", cf)
 		info.Size = UDim2.new(1, 0, 0, 65)
 		info.BackgroundTransparency = 1
-		info.Text = "Demise Client v4.0\nUltra Edition — 2026\n"
+		info.Text = "Demise Client v4.1 — Keybind Manager Update\nUltra Edition — 2026\n"
 			.. LocalPlayer.Name
 			.. " | "
 			.. tostring(game.PlaceId)
@@ -3923,34 +4356,101 @@ local ClickGUI = (function()
 end)()
 
 -- ============================================================================
--- 14. GLOBAL HOTKEYS
+-- 14. GLOBAL HOTKEYS (powered by KeybindManager)
 -- ============================================================================
+
+-- Register all module callbacks
+KeybindManager.RegisterCallback("gui", function()
+	ClickGUI:Toggle()
+end)
+KeybindManager.RegisterCallback("killAura", function()
+	Combat:ToggleKillAura()
+	Notify("Combat", "KillAura: " .. (Combat.KillAura.Enabled and "ON" or "OFF"), 2)
+end)
+KeybindManager.RegisterCallback("aimbot", function()
+	Combat:ToggleAimbot()
+end)
+KeybindManager.RegisterCallback("fly", function()
+	Movement:ToggleFly()
+end)
+KeybindManager.RegisterCallback("noClip", function()
+	Movement:ToggleNoClip()
+end)
+KeybindManager.RegisterCallback("hitbox", function()
+	Combat:ToggleHitbox()
+end)
+KeybindManager.RegisterCallback("godMode", function()
+	Combat:ToggleGodMode()
+end)
+KeybindManager.RegisterCallback("chams", function()
+	Visuals:ToggleChams()
+end)
+KeybindManager.RegisterCallback("boxESP", function()
+	Visuals:ToggleBoxESP()
+end)
+KeybindManager.RegisterCallback("radar", function()
+	Radar.Toggle()
+end)
+KeybindManager.RegisterCallback("teleportTarget", function()
+	Combat:TeleportToTarget()
+end)
+KeybindManager.RegisterCallback("speed", function()
+	Movement:ToggleSpeed()
+end)
+KeybindManager.RegisterCallback("infJump", function()
+	Movement:ToggleInfJump()
+end)
+KeybindManager.RegisterCallback("nameESP", function()
+	Visuals:ToggleNameESP()
+end)
+KeybindManager.RegisterCallback("tracers", function()
+	Visuals:ToggleTracers()
+end)
+KeybindManager.RegisterCallback("fullbright", function()
+	Visuals:ToggleFullbright()
+end)
+
+-- Set default keybinds
+KeybindManager.SetBind("gui", Enum.KeyCode.RightControl)
+KeybindManager.SetBind("killAura", Enum.KeyCode.K)
+KeybindManager.SetBind("aimbot", Enum.KeyCode.G)
+KeybindManager.SetBind("fly", Enum.KeyCode.X)
+KeybindManager.SetBind("noClip", Enum.KeyCode.Z)
+KeybindManager.SetBind("hitbox", Enum.KeyCode.H)
+KeybindManager.SetBind("godMode", Enum.KeyCode.N)
+KeybindManager.SetBind("chams", Enum.KeyCode.V)
+KeybindManager.SetBind("boxESP", Enum.KeyCode.B)
+KeybindManager.SetBind("radar", Enum.KeyCode.R)
+KeybindManager.SetBind("teleportTarget", Enum.KeyCode.T)
+
+-- Main input handler
 RC(UserInputService.InputBegan:Connect(function(inp, gp)
 	if gp then
 		return
 	end
-	if inp.KeyCode == ClickGUI.OpenKey then
-		ClickGUI:Toggle()
-	elseif inp.KeyCode == Enum.KeyCode.K then
-		Combat:ToggleKillAura()
-	elseif inp.KeyCode == Enum.KeyCode.G then
-		Combat:ToggleAimbot()
-	elseif inp.KeyCode == Enum.KeyCode.X then
-		Movement:ToggleFly()
-	elseif inp.KeyCode == Enum.KeyCode.Z then
-		Movement:ToggleNoClip()
-	elseif inp.KeyCode == Enum.KeyCode.H then
-		Combat:ToggleHitbox()
-	elseif inp.KeyCode == Enum.KeyCode.N then
-		Combat:ToggleGodMode()
-	elseif inp.KeyCode == Enum.KeyCode.V then
-		Visuals:ToggleChams()
-	elseif inp.KeyCode == Enum.KeyCode.B then
-		Visuals:ToggleBoxESP()
-	elseif inp.KeyCode == Enum.KeyCode.R then
-		Radar.Toggle()
-	elseif inp.KeyCode == Enum.KeyCode.T then
-		Combat:TeleportToTarget()
+
+	-- Handle listening mode (setting a new keybind)
+	if KeybindManager.Listening then
+		local listening = KeybindManager.Listening
+		KeybindManager.StopListening()
+
+		if inp.KeyCode ~= Enum.KeyCode.Unknown then
+			KeybindManager.SetBind(listening.module, inp.KeyCode)
+			if listening.callback then
+				listening.callback(inp.KeyCode)
+			end
+		end
+		return
+	end
+
+	-- Handle normal keybind presses
+	for moduleName, keyCode in pairs(KeybindManager.Binds) do
+		if inp.KeyCode == keyCode then
+			local callback = KeybindManager.Callbacks[moduleName]
+			if callback then
+				callback()
+			end
+		end
 	end
 end))
 
@@ -4028,7 +4528,9 @@ end
 local success, errorMsg = pcall(function()
 	LoaderUI.Show(2.8, function()
 		WatermarkModule.Create(ClickGUI.Mode)
-		Notify("Demise Client v4.0", "Press RIGHT CTRL to open GUI", 4)
+		Notify("Demise Client v4.1", "Press RIGHT CTRL to open GUI", 4)
+		Notify("Keybind Manager", "All keys customizable in Settings tab!", 4)
+		task.wait(0.3)
 		Notify("Hotkeys", "K=KillAura  G=Aimbot  X=Fly  Z=NoClip", 4)
 		task.wait(0.3)
 		Notify("More Keys", "H=Hitbox  N=GodMode  V=Chams  B=BoxESP", 4)
@@ -4036,7 +4538,7 @@ local success, errorMsg = pcall(function()
 		Notify("More Keys", "R=Radar  T=TeleportToTarget", 3)
 		print([[
 ╔════════════════════════════════════════════════════════╗
-║           DEMISE CLIENT v4.0  ·  LOADED ✓             ║
+║           DEMISE CLIENT v4.1  ·  LOADED ✓             ║
 ╠════════════════════════════════════════════════════════╣
 ║  RIGHT CTRL  → Open / Close GUI                       ║
 ║  K           → Toggle KillAura                        ║
@@ -4049,6 +4551,9 @@ local success, errorMsg = pcall(function()
 ║  B           → Toggle BoxESP                          ║
 ║  R           → Toggle Player Radar                    ║
 ║  T           → Teleport to Target                     ║
+╠════════════════════════════════════════════════════════╣
+║  NEW: Advanced Keybind Manager in Settings!          ║
+║  Customize any module keybind • Auto-save config     ║
 ╚════════════════════════════════════════════════════════╝
 ]])
 	end)
