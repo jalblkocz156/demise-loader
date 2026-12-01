@@ -10,34 +10,51 @@ A legitimate-looking, high-performance Roblox client with smooth KillAura, full 
 
 ## ⚡ Quick Start
 
-### 🎯 Recommended: Direct Client (Best Performance)
-Loads the full v4.1 client with keybind manager directly:
+### 🎯 Option 1: Lite Version (Recommended - Won't Crash!)
+**Lightweight 16KB client with essential features:**
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS_LITE.lua"))()
 ```
 
 **Features:**
-- ✅ Full v4.1 client with all features
-- ⌨️ Advanced keybind manager (customize all keys)
-- 🎨 7 themes including Rainbow
-- 🎮 KillAura, Fly, ESP, Radar, and more
-- 💾 Config save/load system
+- ✅ KillAura (with Silent Aura mode)
+- ✅ Fly (WASD + Space/Shift)
+- ✅ NoClip
+- ✅ BoxESP
+- ✅ Target filtering (Players/Dummies/All)
+- ✅ Compact GUI
+- ✅ **Won't crash your executor!**
+
+**Hotkeys:**
+- `RIGHT CTRL` - Toggle GUI
+- `K` - Toggle KillAura
+- `X` - Toggle Fly
+- `Z` - Toggle NoClip
+- `B` - Toggle BoxESP
 
 ---
 
-### Method 2: Multi-Game Loader (Game Selector GUI)
-*Note: Currently loads test version. Use Method 1 for full client.*
-
+### 🎮 Option 2: Loader with Game Selector
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/loader.lua"))()
 ```
 
-Shows a game selector GUI with auto-detection (test version only).
+Shows a game selector GUI and auto-detects your game. Now loads the lite version!
 
 ---
 
-### Method 3: Copy and Paste
-1. Open [EXECUTE_THIS.lua](https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua)
+### 💪 Option 3: Full Version (Advanced Users - May Crash!)
+**Full 137KB client with ALL features (keybind manager, themes, etc.):**
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS.lua"))()
+```
+
+⚠️ **Warning**: May crash some executors due to large file size. Use Lite version if crashes occur.
+
+---
+
+### Method 4: Copy and Paste
+1. Open [EXECUTE_THIS_LITE.lua](https://raw.githubusercontent.com/jalblkocz156/demise-loader/main/EXECUTE_THIS_LITE.lua)
 2. Copy the entire file content (`Ctrl + A`, `Ctrl + C`)
 3. Open your executor (e.g. Xeno, Solara, Wave)
 4. Paste and click **Execute**
