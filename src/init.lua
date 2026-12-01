@@ -4,8 +4,7 @@ local ORG = "jalblkocz156"
 local REPO = "demise-loader"
 local unused = 1
 
-local BASE = getgenv().DemiseBase
-	or ("https://github.com/%s/%s/releases/download/v%s/"):format(ORG, REPO, VERSION)
+local BASE = getgenv().DemiseBase or ("https://github.com/%s/%s/releases/download/v%s/"):format(ORG, REPO, VERSION)
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -78,7 +77,7 @@ Loader.Modules = {}
 function Loader:Load(name: string)
 	local chunk = cache[name]
 	if not chunk then
-		chunk = fetch(name .. ".lua")
+		chunk = fetch("modules/" .. name .. ".lua")
 		cache[name] = chunk
 	end
 	local fn, cerr = loadstring(chunk, "=demise:" .. name)
@@ -199,10 +198,7 @@ end)
 
 local drag, dragFrom, origin
 head.InputBegan:Connect(function(input)
-	if
-		input.UserInputType == Enum.UserInputType.MouseButton1
-		or input.UserInputType == Enum.UserInputType.Touch
-	then
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 		drag = true
 		dragFrom = input.Position
 		origin = win.Position
@@ -216,14 +212,10 @@ end)
 UserInputService.InputChanged:Connect(function(input)
 	if
 		drag
-		and (
-			input.UserInputType == Enum.UserInputType.MouseMovement
-			or input.UserInputType == Enum.UserInputType.Touch
-		)
+		and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch)
 	then
 		local d = input.Position - dragFrom
-		win.Position =
-			UDim2.new(origin.X.Scale, origin.X.Offset + d.X, origin.Y.Scale, origin.Y.Offset + d.Y)
+		win.Position = UDim2.new(origin.X.Scale, origin.X.Offset + d.X, origin.Y.Scale, origin.Y.Offset + d.Y)
 	end
 end)
 
@@ -284,9 +276,7 @@ corner(7, knob)
 local function paintToggle(on: boolean)
 	auto = on
 	track.BackgroundColor3 = on and ACCENT or Color3.fromRGB(60, 60, 70)
-	TweenService
-		:Create(knob, TweenInfo.new(0.14), { Position = UDim2.fromOffset(on and 16 or 2, 2) })
-		:Play()
+	TweenService:Create(knob, TweenInfo.new(0.14), { Position = UDim2.fromOffset(on and 16 or 2, 2) }):Play()
 end
 
 new("TextLabel", {
