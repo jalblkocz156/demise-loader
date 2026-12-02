@@ -1,0 +1,22 @@
+# Grafify configuration for Demise Client
+# Builds modular source into single-file executables
+
+[project]
+name = "demise-client"
+version = "5.0.0"
+author = "jalblkocz156"
+
+# Output configuration
+[[output]]
+name = "EXECUTE_THIS_MODULAR"
+entry = "client/init.lua"
+output = "dist/EXECUTE_THIS_MODULAR.lua"
+minify = false
+strip_comments = false
+
+[[output]]
+name = "EXECUTE_THIS_MINIFIED"
+entry = "client/init.lua"
+output = "dist/EXECUTE_THIS_MINIFIED.lua"
+minify = true
+strip_comments = true

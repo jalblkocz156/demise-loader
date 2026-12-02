@@ -1,0 +1,21 @@
+{
+	"name": "demise-client",
+	"version": "5.0.0",
+	"description": "Modular Roblox exploit client for Unstable SMP FFA",
+	"scripts": {
+		"build": "grafify build",
+		"build:watch": "grafify build --watch",
+		"dev": "grafify build --watch"
+	},
+	"devDependencies": {
+		"@grafify/cli": "^1.0.0"
+	},
+	"keywords": [
+		"roblox",
+		"exploit",
+		"client",
+		"grafify"
+	],
+	"author": "jalblkocz156",
+	"license": "MIT"
+}
