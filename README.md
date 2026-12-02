@@ -18,12 +18,12 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-l
 
 **How it works:**
 1. Execute the script (it loads silently)
-2. Wait for `[Demise] Ready. Press INSERT to activate`
-3. **Press INSERT** after you spawn to activate
+2. Wait for `[Demise] Ready. Press RIGHT CTRL to activate`
+3. **Press RIGHT CTRL** after you spawn to activate
 4. **Press K** to toggle KillAura
 5. **Press F** to toggle Fly
 
-**Why this works:** Loads silently without triggering anti-cheat, only activates when YOU press INSERT!
+**Why this works:** Loads silently without triggering anti-cheat, only activates when YOU press RIGHT CTRL!
 
 ---
 
@@ -38,7 +38,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-l
 - ✅ Fly (F key, WASD + Space/Shift)
 - ✅ Target filtering (Players only, >0 health)
 - ✅ **Anti-cheat safe!**
-- ✅ Manual activation (INSERT key)
+- ✅ Manual activation (RIGHT CTRL key)
 - ✅ Auto-cleanup on death/respawn
 
 ---

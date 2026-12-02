@@ -8,8 +8,8 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/jalblkocz156/demise-l
 ```
 
 ### Controls
-1. Wait for: `[Demise] Ready. Press INSERT to activate`
-2. Press **INSERT** to activate
+1. Wait for: `[Demise] Ready. Press RIGHT CTRL to activate`
+2. Press **RIGHT CTRL** to activate
 3. **K** = KillAura
 4. **F** = Fly (WASD + Space/Shift)
 5. **V** = Speed
