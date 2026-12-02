@@ -25,20 +25,20 @@ local Keybinds = {
 	[Enum.KeyCode.Z] = "NoClip",
 }
 
--- Setup activation (silent startup - wait for INSERT)
-Utils.notify("Ready. Press INSERT to activate")
+-- Setup activation (silent startup - wait for RIGHT CTRL)
+Utils.notify("Ready. Press RIGHT CTRL to activate")
 
 local startupConn
 startupConn = Services.UserInputService.InputBegan:Connect(function(input, processed)
-	if input.KeyCode == Enum.KeyCode.Insert then
+	if input.KeyCode == Enum.KeyCode.RightControl then
 		startupConn:Disconnect()
-		
+
 		-- Activate client
 		Activation:Activate()
-		
+
 		-- Setup keybinds after activation
 		Activation:SetupKeybinds(Keybinds)
-		
+
 		-- Show controls
 		Utils.notify("=================================")
 		Utils.notify("K = KillAura | F = Fly")
@@ -50,10 +50,10 @@ end)
 -- Handle respawns
 Services.LocalPlayer.CharacterAdded:Connect(function()
 	Activation:Cleanup()
-	
+
 	-- Setup new activation listener
 	startupConn = Services.UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Insert then
+		if input.KeyCode == Enum.KeyCode.RightControl then
 			startupConn:Disconnect()
 			Activation:Activate()
 			Activation:SetupKeybinds(Keybinds)

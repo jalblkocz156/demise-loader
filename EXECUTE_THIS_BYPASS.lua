@@ -34,22 +34,30 @@ end
 -- Health detection (Player attributes)
 local function GetHealth(p)
 	local h = p:GetAttribute("Health")
-	if h then return h end
-	
+	if h then
+		return h
+	end
+
 	local char = p.Character
-	if not char then return 0 end
-	
+	if not char then
+		return 0
+	end
+
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	return hum and hum.Health or 0
 end
 
 local function GetMaxHealth(p)
 	local mh = p:GetAttribute("MaxHealth")
-	if mh then return mh end
-	
+	if mh then
+		return mh
+	end
+
 	local char = p.Character
-	if not char then return 100 end
-	
+	if not char then
+		return 100
+	end
+
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	return hum and hum.MaxHealth or 100
 end
@@ -58,27 +66,35 @@ end
 local function getTargets()
 	local targets = {}
 	local root = getRoot()
-	if not root then return targets end
-	
+	if not root then
+		return targets
+	end
+
 	for _, p in pairs(Players:GetPlayers()) do
 		if p ~= player then
 			local h = GetHealth(p)
 			if h > 0 then
 				local char = p.Character
 				if char then
-					local targetRoot = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso")
+					local targetRoot = char:FindFirstChild("HumanoidRootPart")
+						or char:FindFirstChild("Torso")
 					if targetRoot then
 						local dist = (root.Position - targetRoot.Position).Magnitude
 						if dist <= 20 then
-							table.insert(targets, {Player = p, Character = char, Root = targetRoot, Distance = dist})
+							table.insert(
+								targets,
+								{ Player = p, Character = char, Root = targetRoot, Distance = dist }
+							)
 						end
 					end
 				end
 			end
 		end
 	end
-	
-	table.sort(targets, function(a, b) return a.Distance < b.Distance end)
+
+	table.sort(targets, function(a, b)
+		return a.Distance < b.Distance
+	end)
 	return targets
 end
 
@@ -87,21 +103,27 @@ local killAuraEnabled = false
 
 -- KillAura function
 local function killAuraLoop()
-	if not killAuraEnabled then return end
-	
+	if not killAuraEnabled then
+		return
+	end
+
 	local targets = getTargets()
-	if #targets == 0 then return end
-	
+	if #targets == 0 then
+		return
+	end
+
 	local target = targets[1]
 	local root = getRoot()
-	if not root then return end
-	
+	if not root then
+		return
+	end
+
 	-- Simple hit attempt
 	local args = {
 		[1] = target.Player,
-		[2] = "Sword"
+		[2] = "Sword",
 	}
-	
+
 	local success = pcall(function()
 		game:GetService("ReplicatedStorage").Events.Combat:FireServer(unpack(args))
 	end)
@@ -116,8 +138,10 @@ local flyBodyGyro = nil
 -- Fly function
 local function setupFly()
 	local root = getRoot()
-	if not root then return end
-	
+	if not root then
+		return
+	end
+
 	if flyEnabled then
 		if not flyBodyVelocity then
 			flyBodyVelocity = Instance.new("BodyVelocity")
@@ -125,7 +149,7 @@ local function setupFly()
 			flyBodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9)
 			flyBodyVelocity.Parent = root
 		end
-		
+
 		if not flyBodyGyro then
 			flyBodyGyro = Instance.new("BodyGyro")
 			flyBodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
@@ -145,14 +169,18 @@ local function setupFly()
 end
 
 local function updateFly()
-	if not flyEnabled then return end
-	
+	if not flyEnabled then
+		return
+	end
+
 	local root = getRoot()
-	if not root or not flyBodyVelocity or not flyBodyGyro then return end
-	
+	if not root or not flyBodyVelocity or not flyBodyGyro then
+		return
+	end
+
 	local camera = workspace.CurrentCamera
 	local moveDirection = Vector3.new()
-	
+
 	if UserInputService:IsKeyDown(Enum.KeyCode.W) then
 		moveDirection = moveDirection + (camera.CFrame.LookVector * flySpeed)
 	end
@@ -171,22 +199,26 @@ local function updateFly()
 	if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
 		moveDirection = moveDirection - Vector3.new(0, flySpeed, 0)
 	end
-	
+
 	flyBodyVelocity.Velocity = moveDirection
 	flyBodyGyro.CFrame = camera.CFrame
 end
 
 -- Activation function
 local function activate()
-	if activated then return end
+	if activated then
+		return
+	end
 	activated = true
-	
+
 	notify("Activated! K = KillAura | F = Fly")
-	
+
 	-- Input handler
 	local inputConn = UserInputService.InputBegan:Connect(function(input, processed)
-		if processed then return end
-		
+		if processed then
+			return
+		end
+
 		if input.KeyCode == Enum.KeyCode.K then
 			killAuraEnabled = not killAuraEnabled
 			notify("KillAura: " .. (killAuraEnabled and "ON" or "OFF"))
@@ -197,7 +229,7 @@ local function activate()
 		end
 	end)
 	table.insert(connections, inputConn)
-	
+
 	-- Main loop (only runs when features enabled)
 	local mainConn = RunService.Heartbeat:Connect(function()
 		if killAuraEnabled then
@@ -210,11 +242,11 @@ local function activate()
 	table.insert(connections, mainConn)
 end
 
--- Silent startup - wait for Insert key press to activate
-notify("Ready. Press INSERT to activate")
+-- Silent startup - wait for Right Control key press to activate
+notify("Ready. Press RIGHT CTRL to activate")
 
 local startupConn = UserInputService.InputBegan:Connect(function(input, processed)
-	if input.KeyCode == Enum.KeyCode.Insert then
+	if input.KeyCode == Enum.KeyCode.RightControl then
 		startupConn:Disconnect()
 		activate()
 	end
@@ -231,10 +263,10 @@ player.CharacterAdded:Connect(function()
 	flyEnabled = false
 	flyBodyVelocity = nil
 	flyBodyGyro = nil
-	notify("Respawned. Press INSERT to reactivate")
-	
+	notify("Respawned. Press RIGHT CTRL to reactivate")
+
 	startupConn = UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode == Enum.KeyCode.Insert then
+		if input.KeyCode == Enum.KeyCode.RightControl then
 			startupConn:Disconnect()
 			activate()
 		end
