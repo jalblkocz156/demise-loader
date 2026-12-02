@@ -1,5 +1,5 @@
 ﻿-- Demise Client v5.0 - Modular Build
--- Generated: 2026-12-02 19:43:42
+-- Generated: 2026-12-02 20:11:08
 -- Anti-Cheat Bypass Edition
 
 -- Module System
@@ -45,7 +45,10 @@ __MODULES["utils"] = {
 local Utils = {}
 
 local Services = require("services")
-local player = Services.LocalPlayer
+-- Don't get player on load - get it when needed
+local function getPlayer()
+	return Services.LocalPlayer
+end
 
 -- Simple notification
 function Utils.notify(msg)
@@ -54,7 +57,8 @@ end
 
 -- Get character safely (no loops)
 function Utils.getChar()
-	return player.Character
+	local player = getPlayer()
+	return player and player.Character
 end
 
 -- Get humanoid safely
@@ -72,22 +76,30 @@ end
 -- Health detection (Player attributes)
 function Utils.GetHealth(p)
 	local h = p:GetAttribute("Health")
-	if h then return h end
-	
+	if h then
+		return h
+	end
+
 	local char = p.Character
-	if not char then return 0 end
-	
+	if not char then
+		return 0
+	end
+
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	return hum and hum.Health or 0
 end
 
 function Utils.GetMaxHealth(p)
 	local mh = p:GetAttribute("MaxHealth")
-	if mh then return mh end
-	
+	if mh then
+		return mh
+	end
+
 	local char = p.Character
-	if not char then return 100 end
-	
+	if not char then
+		return 100
+	end
+
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	return hum and hum.MaxHealth or 100
 end
@@ -97,8 +109,10 @@ function Utils.getTargets(maxDistance)
 	maxDistance = maxDistance or 20
 	local targets = {}
 	local root = Utils.getRoot()
-	if not root then return targets end
-	
+	if not root then
+		return targets
+	end
+
 	for _, p in pairs(Services.Players:GetPlayers()) do
 		if p ~= player then
 			local h = Utils.GetHealth(p)
@@ -115,7 +129,7 @@ function Utils.getTargets(maxDistance)
 								Root = targetRoot,
 								Distance = dist,
 								Health = h,
-								MaxHealth = Utils.GetMaxHealth(p)
+								MaxHealth = Utils.GetMaxHealth(p),
 							})
 						end
 					end
@@ -123,9 +137,11 @@ function Utils.getTargets(maxDistance)
 			end
 		end
 	end
-	
+
 	-- Sort by distance (closest first)
-	table.sort(targets, function(a, b) return a.Distance < b.Distance end)
+	table.sort(targets, function(a, b)
+		return a.Distance < b.Distance
+	end)
 	return targets
 end
 
